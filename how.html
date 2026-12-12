@@ -63,7 +63,7 @@ footer{color:var(--mute);font-size:15px;padding:0 0 48px;text-align:center}
 </ul></div>
 
 <h2>1. Steps, in reading order</h2>
-<p>Each pull request is split by layer, then by folder: <b>data</b> (schemas, migrations, types), <b>server</b>, <b>screens</b>, <b>tests and build</b>, then <b>docs</b>. Files in the same place make one step. Steps are read in that order, because a change makes sense from the data up.</p>
+<p>Each pull request is split by layer, then by folder: <b>data</b> (schemas, migrations, types), <b>server</b>, <b>screens</b>, <b>tests and build</b>, then <b>docs</b>. Files in the same place make one step. In a pull request of 5,000 lines or more, a folder of server or screen code with 1,500+ changed lines is split into one step per file, unless every file got the same edit or the folder is about sign-in, money or secrets, so the decisions can be the riskiest files rather than whole folders. Steps are read in that order, because a change makes sense from the data up.</p>
 <p>Order matters more than it sounds. In a 106-person experiment, reviewers were much less likely to spot a defect when its file was shown last, and later files got fewer comments (Fregnan et al., "First Come First Served", ESEC/FSE 2022). So decisions always come before quick looks.</p>
 <p>Generated and vendored files are set aside. They are still in Files, with the reason.</p>
 
@@ -101,7 +101,7 @@ footer{color:var(--mute);font-size:15px;padding:0 0 48px;text-align:center}
 <h2>4. The limit, and what it never holds back</h2>
 <p>A review with 80 questions is not a review. So the number of decisions grows slowly with size:</p>
 <p class="formula">decisions ≈ 3 + 2 × log2(changed lines ÷ 200), kept between 3 and 12 per pull request; what is never held back can go past it</p>
-<p>That is about 3 for a small fix and 12 for a very big change. Anything never held back takes its place first. In a review of 1,000 lines or more, the other places go to the steps with the most risk for the lines you would read, rather than the highest scores, which favour big steps; on real pull requests over 5,000 lines this covered less of the change for the same share of what reviewers asked to have fixed (see <a href="benchmarks.html">benchmarks</a>).</p>
+<p>That is about 3 for a small fix and 12 for a very big change. Anything never held back takes its place first. In a review of 1,000 lines or more, the other places go to the steps with the most risk for the lines you would read, rather than the highest scores, which favour big steps. Together with one step per file in very big pull requests, this cut the share of the change in decisions on real pull requests over 5,000 lines from about three quarters to under two fifths, and you meet more of what reviewers asked to have fixed early on. The trade is that the decisions alone hold fewer of those files; the rest come straight after, in the quick looks. Most of those pull requests are from the repositories this was developed on; on the few from other repositories it showed no gain (see <a href="benchmarks.html">benchmarks</a>).</p>
 <p><b>Never held back by the limit:</b> anything a rule found, and changes to files whose path points to sign-in, money or secrets, to stored data, or to how it builds and deploys. A big pull request gets more of these, not fewer.</p>
 <p><b>Past the limit:</b> steps that scored like decisions but came after it are marked "over the limit" and come first in the quick looks, strongest first. One click, "Make them decisions too", turns them all into decisions for that review. Nothing that scored like a decision is mixed in with the routine changes.</p>
 
@@ -112,7 +112,7 @@ footer{color:var(--mute);font-size:15px;padding:0 0 48px;text-align:center}
 <p>Being honest about this matters more than sounding clever.</p>
 <ul>
 <li><b>Patterns, not understanding.</b> Sensitive areas are found by paths and words. A payment change in a file called <code>utils.ts</code> that never says "payment" can look routine. That is what the AI layer, and you, are for.</li>
-<li><b>Very big pull requests with many similar parts.</b> A change that adds a hundred similar folders can leave hundreds of steps over the limit. Grouping similar folders, showing one example and the ones that differ, is the next piece of work.</li>
+<li><b>Very big pull requests with many similar parts.</b> A change that adds a hundred similar folders can leave hundreds of steps over the limit. Grouping similar folders, showing one example and the ones that differ, is the next piece of work. Splitting big folders into one step per file also means a very big pull request can have dozens of steps, most of them quick looks.</li>
 <li><b>No bug history yet.</b> Looksie does not yet know which files tend to cause bugs or get reverted.</li>
 <li><b>It only sees the change.</b> It cannot find a bug no rule looks for, or anything that depends on real data.</li>
 <li><b>Measured, but the measure is rough.</b> Test repositories with problems planted on purpose must keep passing on every change, and a benchmark on real open-source pull requests checks how often the files reviewers asked to have fixed land in a decision (see <a href="benchmarks.html">benchmarks</a>). Reviewers do not comment on everything that deserves it, so this is a guide, not proof.</li>
